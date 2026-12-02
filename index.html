@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MaHomeTracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+  --bg:#e9efec;--surface:#f8fbf9;--ink:#13211c;--muted:#5d6f68;--line:#cbd7d2;
+  --accent:#0d6b50;--accent-ink:#ffffff;--over:#b3372a;
+  --c-food:#d9822b;--c-transport:#3b7dd8;--c-home:#7a5bc0;--c-bills:#c2465f;
+  --c-health:#1f9e89;--c-fun:#c9a21a;--c-shopping:#d0568f;--c-other:#7d8a85;
+  --done-bg:#d6f0e0;--done-ink:#0b5a3f;
+  --font:"Bricolage Grotesque",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f1815;--surface:#17231f;--ink:#e6f0ec;--muted:#93a69f;--line:#2a3b35;
+    --accent:#4fd1a5;--accent-ink:#06231a;--over:#ff8a78;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1815;--surface:#17231f;--ink:#e6f0ec;--muted:#93a69f;--line:#2a3b35;
+  --accent:#4fd1a5;--accent-ink:#06231a;--over:#ff8a78;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.45;-webkit-font-smoothing:antialiased}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+h1{font-size:1.25rem;font-weight:800;margin:0;letter-spacing:-.01em}
+.cur{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.months{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.months button{background:none;border:1px solid var(--line);border-radius:10px;width:40px;height:40px;cursor:pointer;font-size:1.1rem}
+.months strong{font-size:1.05rem;font-weight:600}
+.halves{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+.halves button{border:0;background:none;border-radius:10px;padding:10px;cursor:pointer;font-weight:600;color:var(--muted)}
+.halves button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.hero{background:var(--accent);color:var(--accent-ink);border-radius:20px;padding:22px 20px 18px}
+.hero .lbl{opacity:.85;font-size:.9rem}
+.hero .big{font-size:clamp(2.4rem,11vw,3.6rem);font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;background:currentColor;border-radius:99px}
+.hero.over{background:var(--over);color:#fff}
+.budget{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:.9rem}
+.budget input{width:7.5em;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:4px 8px;color:inherit;text-align:right}
+.budget input::placeholder{color:inherit;opacity:.7}
+section{margin-top:22px}
+h2{font-size:1rem;font-weight:600;margin:0 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;font-size:.9rem;background:var(--bg)}
+.chips span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.chips input:checked+span{border-color:var(--c);background:var(--surface);font-weight:600;box-shadow:inset 0 0 0 1px var(--c)}
+.chips input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.fld{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.amt{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums}
+.add{width:100%;margin-top:12px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:14px;font-weight:600;cursor:pointer}
+.err{color:var(--over);font-size:.88rem;min-height:1.2em;margin:8px 0 0}
+.cat{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;margin:9px 0;font-size:.92rem}
+.cat .t{height:10px;background:var(--bg);border-radius:99px;overflow:hidden}
+.cat .t i{display:block;height:100%;background:var(--c);border-radius:99px}
+.num{font-variant-numeric:tabular-nums}
+.day{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin:16px 0 4px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.item .m{flex:1;min-width:0}
+.item .m b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .m small{color:var(--muted)}
+.item .del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.2rem;padding:6px 8px;border-radius:8px}
+.item .del:hover{color:var(--over)}
+.empty{color:var(--muted);text-align:center;padding:26px 8px}
+.wrap{overflow-x:auto}
+.item.done{background:var(--done-bg);margin:0 -16px;padding:10px 16px}
+.item.done .m b{color:var(--done-ink)}
+.grip{flex:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--muted);font-size:1.3rem;line-height:1;padding:6px 2px}
+.item.drag{opacity:.92;background:var(--surface);box-shadow:0 8px 22px rgba(0,0,0,.28);position:relative;z-index:2;cursor:grabbing}
+.chk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--surface);cursor:pointer;font-size:1rem;line-height:1;color:transparent;padding:0}
+.item.done .chk{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ck{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.92rem;color:var(--muted)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--done-bg:#1d4a39;--done-ink:#a8ecd0}}
+:root[data-theme="dark"]{--done-bg:#1d4a39;--done-ink:#a8ecd0}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>MaHomeTracker</h1>
+    <select id="cur" class="cur" aria-label="Currency">
+      <option>$</option><option selected>₱</option><option>€</option><option>£</option><option>¥</option><option>₹</option>
+    </select>
+  </div>
+
+  <section>
+    <h2>Transactions</h2>
+    <div id="list"></div>
+  </section>
+<br>
+  <div class="months">
+    <button id="prev" aria-label="Previous month">‹</button>
+    <strong id="monthLabel"></strong>
+    <button id="next" aria-label="Next month">›</button>
+  </div>
+
+  <div class="halves" id="halves" role="group" aria-label="Pay period">
+    <button type="button" data-h="1"></button>
+    <button type="button" data-h="2"></button>
+  </div>
+
+  <div id="hero" class="hero">
+    <div class="lbl" id="heroLbl">Spent</div>
+    <div class="big" id="total">0.00</div>
+    <div class="lbl" id="monthTot"></div>
+    <div class="bar" id="barWrap" hidden><i id="barFill"></i></div>
+    <div class="budget">
+      <span id="budgetMsg">Set a monthly budget</span>
+      <input id="budget" inputmode="decimal" placeholder="Budget" aria-label="Budget for this half">
+    </div>
+  </div>
+
+  <section>
+    <h2>Add an expense</h2>
+    <form id="form" class="card" autocomplete="off" novalidate>
+      <input id="amount" class="fld amt" inputmode="decimal" placeholder="0.00" aria-label="Amount">
+      <div class="chips" id="chips" role="radiogroup" aria-label="Category"></div>
+      <div class="row">
+        <input id="note" class="fld" placeholder="Note (optional)" maxlength="60" aria-label="Note">
+        <input id="date" class="fld" type="date" aria-label="Date">
+      </div>
+      <label class="ck"><input type="checkbox" id="paid"> Already done</label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="add" type="submit">Add expense</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>By category</h2>
+    <div class="card" id="cats"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var CATS=[["Food","food"],["Transport","transport"],["Home","home"],["Bills","bills"],["Health","health"],["Fun","fun"],["Shopping","shopping"],["Other","other"]];
+  var KEY="pocket-ledger-v1";
+  var state={items:[],b:[0,0],cur:"$"};
+  try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&Array.isArray(p.items))state=Object.assign(state,p);}}catch(e){}
+  if(!Array.isArray(state.b))state.b=[state.budget||0,state.budget||0];
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+  var $=function(id){return document.getElementById(id)};
+  var today=function(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+  var view=today().slice(0,7);
+  var half=+today().slice(8,10)>15?2:1;
+  var fmt=function(n){return state.cur+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})};
+  var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var catName=function(k){for(var i=0;i<CATS.length;i++)if(CATS[i][1]===k)return CATS[i][0];return "Other"};
+
+  $("chips").innerHTML=CATS.map(function(c,i){
+    return '<label style="--c:var(--c-'+c[1]+')"><input type="radio" name="cat" value="'+c[1]+'"'+(i===0?" checked":"")+'><span>'+c[0]+'</span></label>';
+  }).join("");
+  $("date").value=today();
+  $("cur").value=state.cur;
+
+  function shift(n){var p=view.split("-");var d=new Date(+p[0],+p[1]-1+n,1);view=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");render();}
+  $("prev").onclick=function(){shift(-1)};
+  $("next").onclick=function(){shift(1)};
+  $("cur").onchange=function(){state.cur=this.value;save();render();};
+  var drag=null;
+  $("list").addEventListener("pointerdown",function(e){
+    var g=e.target.closest(".grip");if(!g)return;
+    e.preventDefault();
+    drag={row:g.closest(".item")};
+    drag.row.classList.add("drag");
+    try{$("list").setPointerCapture(e.pointerId);}catch(x){}
+  });
+  $("list").addEventListener("pointermove",function(e){
+    if(!drag)return;
+    if(e.clientY<70)window.scrollBy(0,-12);else if(e.clientY>window.innerHeight-70)window.scrollBy(0,12);
+    var rows=[].slice.call($("list").querySelectorAll(".item"));
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i];if(r===drag.row)continue;
+      var b=r.getBoundingClientRect();
+      if(e.clientY>b.top&&e.clientY<b.bottom){
+        if(e.clientY<b.top+b.height/2)r.parentNode.insertBefore(drag.row,r);else r.parentNode.insertBefore(drag.row,r.nextSibling);
+        break;
+      }
+    }
+  });
+  function endDrag(){
+    if(!drag)return;
+    var ids=[].map.call($("list").querySelectorAll(".item"),function(r){return r.getAttribute("data-id")});
+    drag=null;
+    var set={},byId={},pos=[];
+    ids.forEach(function(id){set[id]=1});
+    state.items.forEach(function(x,i){byId[x.id]=x;if(set[x.id])pos.push(i)});
+    ids.forEach(function(id,k){state.items[pos[k]]=byId[id]});
+    save();render();
+  }
+  $("list").addEventListener("pointerup",endDrag);
+  $("list").addEventListener("pointercancel",endDrag);
+
+  $("halves").onclick=function(e){var b=e.target.closest("[data-h]");if(!b)return;half=+b.getAttribute("data-h");render();};
+  $("budget").onchange=function(){var v=parseFloat(this.value);state.b[half-1]=v>0?v:0;save();render();};
+
+  $("form").onsubmit=function(e){
+    e.preventDefault();
+    var amt=parseFloat($("amount").value.replace(",","."));
+    var date=$("date").value;
+    if(!(amt>0)){$("err").textContent="Enter an amount greater than 0.";$("amount").focus();return;}
+    if(!date){$("err").textContent="Pick a date.";return;}
+    $("err").textContent="";
+    var cat=document.querySelector('input[name="cat"]:checked').value;
+    state.items.push({id:Date.now()+Math.random().toString(36).slice(2,6),amt:Math.round(amt*100)/100,cat:cat,note:$("note").value.trim(),date:date,done:$("paid").checked});
+    save();
+    view=date.slice(0,7);half=+date.slice(8,10)>15?2:1;
+    $("amount").value="";$("note").value="";$("paid").checked=false;$("amount").focus();
+    render();
+  };
+
+  $("list").onclick=function(e){
+    var t=e.target.closest("[data-done]");
+    if(t){var id0=t.getAttribute("data-done");state.items.forEach(function(x){if(x.id===id0)x.done=!x.done});save();render();return;}
+    var b=e.target.closest("[data-del]");if(!b)return;
+    var id=b.getAttribute("data-del");
+    state.items=state.items.filter(function(x){return x.id!==id});
+    save();render();
+  };
+
+  function render(){
+    var p=view.split("-");
+    $("monthLabel").textContent=new Date(+p[0],+p[1]-1,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});
+    var lastDay=new Date(+p[0],+p[1],0).getDate();
+    var hb=$("halves").children;
+    hb[0].textContent="Days 1–15";hb[1].textContent="Days 16–"+lastDay;
+    hb[0].setAttribute("aria-pressed",half===1);hb[1].setAttribute("aria-pressed",half===2);
+    var monthItems=state.items.filter(function(x){return x.date.slice(0,7)===view});
+    var monthTotal=monthItems.reduce(function(s,x){return s+x.amt},0);
+    var items=monthItems.filter(function(x){return +x.date.slice(8,10)>15?half===2:half===1});
+    var listed=items.reduce(function(s,x){return s+x.amt},0);
+    var total=items.reduce(function(s,x){return x.done?s+x.amt:s},0);
+    $("total").textContent=fmt(total);
+    $("heroLbl").textContent="Done, days "+(half===1?"1–15":"16–"+lastDay);
+    $("monthTot").textContent="Still to do: "+fmt(listed-total)+" · Month listed: "+fmt(monthTotal);
+
+    var hero=$("hero"),bud=state.b[half-1]||0;
+    $("budget").value=bud||"";
+    if(bud>0){
+      var pct=Math.min(100,total/bud*100);
+      $("barWrap").hidden=false;$("barFill").style.width=pct+"%";
+      var left=bud-total;
+      hero.classList.toggle("over",left<0);
+      $("budgetMsg").textContent=left>=0?fmt(left)+" left of "+fmt(bud):fmt(-left)+" over "+fmt(bud);
+    }else{
+      $("barWrap").hidden=true;hero.classList.remove("over");
+      $("budgetMsg").textContent="Set a budget for this half";
+    }
+
+    var sums={};items.forEach(function(x){sums[x.cat]=(sums[x.cat]||0)+x.amt});
+    var rows=CATS.filter(function(c){return sums[c[1]]}).sort(function(a,b){return sums[b[1]]-sums[a[1]]});
+    $("cats").innerHTML=rows.length?rows.map(function(c){
+      return '<div class="cat" style="--c:var(--c-'+c[1]+')"><span>'+c[0]+'</span><div class="t"><i style="width:'+(sums[c[1]]/listed*100).toFixed(1)+'%"></i></div><span class="num">'+fmt(sums[c[1]])+'</span></div>';
+    }).join(""):'<div class="empty">Nothing spent in this half yet. Add an expense above.</div>';
+
+    if(!items.length){$("list").innerHTML='<div class="card empty">No transactions in this half.</div>';return;}
+    var html="";
+    items.forEach(function(x){
+      var q=x.date.split("-");
+      var label=new Date(+q[0],+q[1]-1,+q[2]).toLocaleDateString("en-US",{month:"short",day:"numeric"});
+      html+='<div class="item'+(x.done?' done':'')+'" data-id="'+x.id+'" style="--c:var(--c-'+x.cat+')"><span class="grip" title="Drag to reorder" aria-hidden="true">⠿</span><button class="chk" data-done="'+x.id+'" aria-pressed="'+(!!x.done)+'" aria-label="'+(x.done?'Mark as not done':'Mark as done')+'">✓</button><span class="dot"></span><div class="m"><b>'+(x.note?esc(x.note):catName(x.cat))+'</b><small>'+label+' · '+catName(x.cat)+'</small></div><span class="num"><b>'+fmt(x.amt)+'</b></span><button class="del" data-del="'+x.id+'" aria-label="Delete expense">×</button></div>';
+    });
+    $("list").innerHTML='<div class="card" style="padding:4px 16px 8px">'+html+'</div>';
+  }
+  render();
+})();
+</script>
+</body>
+</html>
